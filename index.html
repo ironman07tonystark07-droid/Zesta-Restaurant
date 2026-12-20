@@ -1,19 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ZESTA - Taste Beyond Limits</title>
-
-    <meta name="description" content="ZESTA - Taste Beyond Limits. Experience unforgettable flavors, fresh ingredients and creative cuisine. Book your table today.">
-<meta name="keywords" content="ZESTA restaurant, restaurant, food, dining, book a table">
-<meta name="author" content="RBK WEB AI">
-
+    <meta name="description" content="Discover ZESTA — a modern restaurant experience with signature dishes, fresh flavours and table reservation requests.">
+    <meta name="theme-color" content="#0d0d0d">
+    <title>ZESTA | Taste Beyond Limits</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
+
 
 
 
@@ -29,6 +25,28 @@
         <!-- =========================
      NAVBAR
 ========================= -->
+<!----
+<header class="navbar">
+
+    <a href="#home" class="logo">ZESTA</a>
+
+    <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#menu">Menu</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <a href="#contact" class="nav-btn">
+        Book a Table
+    </a>
+
+</header>
+    
+
+
+-------->
+
 
 
 <header class="navbar">
@@ -44,7 +62,7 @@
 
     <a href="#contact" class="nav-btn">Book a Table</a>
 
-    <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
         ☰
     </button>
 
@@ -52,7 +70,7 @@
 
 <div class="mobile-menu" id="mobileMenu">
 
-    <button class="mobile-menu-close" id="menuClose">
+    <button class="mobile-menu-close" id="menuClose" aria-label="Close menu">
         ×
     </button>
 
@@ -78,16 +96,8 @@
 /* =========================
    HERO 
 ========================= */-->
-<section class="hero" id="home">
 
-    <img
-        class="hero-bg"
-        src="images/hero.webp"
-        alt=""
-        fetchpriority="high"
-    >
-
-    <div class="hero-overlay"></div>
+    <section class="hero" id="home">
 
     <div class="hero-content">
 
@@ -118,10 +128,6 @@
     </div>
 
 </section>
-
-
-
-
 <!-- =========================
      MENU SECTION
 ========================= -->
@@ -149,7 +155,7 @@
         <div class="menu-card">
 
             <div class="menu-image">
-                <img src="images/pizzza.webp" alt="Classic Pizza">
+                <img src="images/classic-pizza.jpg" alt="Classic Pizza">
             </div>
 
             <div class="menu-info">
@@ -174,7 +180,7 @@
         <div class="menu-card">
 
             <div class="menu-image">
-                <img src="images/crmy-pasta.jpg" alt="Creamy Pasta">
+                <img src="images/creamy-pasta.jpg" alt="Creamy Pasta">
             </div>
 
             <div class="menu-info">
@@ -199,7 +205,7 @@
         <div class="menu-card">
 
             <div class="menu-image">
-                <img src="images/hm-burger.webp" alt="Zesta Burger">
+                <img src="images/home-burger.png" alt="Zesta Burger">
             </div>
 
             <div class="menu-info">
@@ -224,7 +230,7 @@
         <div class="menu-card">
 
             <div class="menu-image">
-                <img src="images/choco cake.jpg" alt="Chocolate Dessert">
+                <img src="images/chocolate-cake.jpg" alt="Chocolate Dessert">
             </div>
 
             <div class="menu-info">
@@ -255,7 +261,7 @@
 
     <div class="about-image">
 
-        <img src="images/about-food.webp" alt="Zesta Restaurant">
+        <img src="images/about-food.jpg" alt="Zesta Restaurant">
 
     </div>
 
@@ -328,7 +334,7 @@
 
         <div class="featured-card">
 
-            <img src="images/grill.webp" alt="Grilled Steak">
+            <img src="images/grill.jpg" alt="Grilled Steak">
 
             <div class="featured-info">
 
@@ -348,7 +354,7 @@
 
         <div class="featured-card">
 
-            <img src="images/pizza.webp" alt="Zesta Special Pizza">
+            <img src="images/pizza.jpg" alt="Zesta Special Pizza">
 
             <div class="featured-info">
 
@@ -368,7 +374,7 @@
 
         <div class="featured-card">
 
-            <img src="images/italian-pasta.webp" alt="Italian Pasta">
+            <img src="images/italian-pasta.png" alt="Italian Pasta">
 
             <div class="featured-info">
 
@@ -425,7 +431,9 @@
             <input
                 type="email"
                 id="email"
+                name="email"
                 placeholder="Email Address"
+                autocomplete="email"
                 required
             >
 
@@ -437,7 +445,9 @@
             <input
                 type="tel"
                 id="phone"
+                name="phone"
                 placeholder="Phone Number"
+                autocomplete="tel"
                 maxlength="10"
                 inputmode="numeric"
                 pattern="[0-9]{10}"
@@ -448,8 +458,7 @@
             <input
                 type="date"
                 id="bookingDate"
-                min="2026-01-01"
-                max="2036-12-31"
+                name="bookingDate"
                 required
              >
             
@@ -459,7 +468,7 @@
 
         <div class="form-row">
 
-            <select required>
+            <select name="guests" required>
 
                 <option value="">
                     Select Guests
@@ -476,6 +485,7 @@
 
             <input
                 type="time"
+                name="bookingTime"
                 required
             >
 
@@ -483,6 +493,7 @@
 
 
         <textarea
+            name="specialRequest"
             placeholder="Special Request (Optional)"
             rows="5"
         ></textarea>
@@ -494,9 +505,12 @@
 
     </form>
     
-    <p class="form-success" id="formSuccess">
-    ✓ Your reservation request has been received.
-</p>
+    <p class="form-success" id="formSuccess" role="status" aria-live="polite" tabindex="-1">
+        ✓ Thank you! Your reservation request has been prepared.
+        <span class="success-note">This demo website does not send bookings to the restaurant yet.</span>
+    </p>
+
+    <div class="booking-toast" id="bookingToast" role="status" aria-live="polite"></div>
 
 </section>
 
@@ -671,14 +685,12 @@
     <div class="footer-bottom">
 
         <p>
-            © 2026 ZESTA. Demo Template.
+            © 2026 ZESTA. All rights reserved.
         </p>
 
         <div class="social-links">
 
-            <a href="#">Instagram</a>
-            <a href="#">Facebook</a>
-            <a href="#">Twitter</a>
+            <span>Social media links coming soon</span>
 
         </div>
 

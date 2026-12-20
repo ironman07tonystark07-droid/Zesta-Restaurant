@@ -1,164 +1,115 @@
-/* =========================
-   SCROLL REVEAL
-========================= */
+/* =========================================================
+   ZESTA — MAIN JAVASCRIPT
+   Mobile navigation, booking form feedback and back-to-top
+   ========================================================= */
 
-const reveals = document.querySelectorAll(".reveal");
-
-function revealOnScroll() {
-
-    reveals.forEach(function (element) {
-
-        const elementTop = element.getBoundingClientRect().top;
-
-        if (elementTop < window.innerHeight - 100) {
-            element.classList.add("active");
-        }
-
-    });
-
-}
-
-window.addEventListener("scroll", revealOnScroll);
-revealOnScroll();
-
-
-/* =========================
-   MOBILE MENU
-========================= */
-
-document.addEventListener("DOMContentLoaded", function () {
-
+document.addEventListener("DOMContentLoaded", () => {
+    // MOBILE NAVIGATION
     const menuToggle = document.getElementById("menuToggle");
     const mobileMenu = document.getElementById("mobileMenu");
     const menuClose = document.getElementById("menuClose");
 
-    if (!menuToggle || !mobileMenu || !menuClose) {
-        return;
+    const closeMenu = () => {
+        if (!mobileMenu || !menuToggle) return;
+        mobileMenu.classList.remove("active");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open menu");
+    };
+
+    if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener("click", () => {
+            const isOpen = mobileMenu.classList.toggle("active");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+        });
     }
 
-    menuToggle.addEventListener("click", function () {
-        mobileMenu.classList.add("active");
-    });
+    if (menuClose) menuClose.addEventListener("click", closeMenu);
 
-    menuClose.addEventListener("click", function () {
-        mobileMenu.classList.remove("active");
-    });
-
-    const mobileLinks = mobileMenu.querySelectorAll("a");
-
-    mobileLinks.forEach(function (link) {
-
-        link.addEventListener("click", function () {
-            mobileMenu.classList.remove("active");
+    if (mobileMenu) {
+        mobileMenu.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener("click", closeMenu);
         });
+    }
 
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu();
     });
 
-});
-
-
-/* =========================
-   BOOKING FORM
-========================= */
-
-document.addEventListener("DOMContentLoaded", function () {
-
+    // BOOKING FORM — front-end validation and visible confirmation.
+    // Important: this does not transmit the reservation to a restaurant.
     const bookingForm = document.getElementById("bookingForm");
     const formSuccess = document.getElementById("formSuccess");
+    const bookingToast = document.getElementById("bookingToast");
     const bookingDate = document.getElementById("bookingDate");
+    const phoneInput = document.getElementById("phone");
 
-    if (!bookingForm || !formSuccess) {
-        return;
+    const today = new Date();
+    const localToday = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (bookingDate) {
+        bookingDate.min = localToday;
     }
 
-    bookingForm.addEventListener("submit", function (event) {
-
-        event.preventDefault();
-
-        const requiredFields = bookingForm.querySelectorAll(
-            "input[required], select[required]"
-        );
-
-        for (const field of requiredFields) {
-
-            if (!field.value.trim()) {
-                return;
-            }
-
-        }
-
-        if (bookingDate && bookingDate.value) {
-
-            const parts = bookingDate.value.split("-");
-
-            if (parts.length !== 3 || parts[0].length !== 4) {
-                return;
-            }
-
-            const year = Number(parts[0]);
-            const month = Number(parts[1]);
-            const day = Number(parts[2]);
-
-            const selectedDate = new Date(
-                year,
-                month - 1,
-                day
-            );
-
-            const today = new Date();
-
-            today.setHours(0, 0, 0, 0);
-            selectedDate.setHours(0, 0, 0, 0);
-
-            if (
-                selectedDate.getFullYear() !== year ||
-                selectedDate.getMonth() !== month - 1 ||
-                selectedDate.getDate() !== day ||
-                selectedDate < today
-            ) {
-                return;
-            }
-
-        }
-
-        formSuccess.style.display = "block";
-
-        bookingForm.reset();
-
-    });
-
-});
-
-
-/* =========================
-   BACK TO TOP
-========================= */
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const backToTop = document.getElementById("backToTop");
-
-    if (!backToTop) {
-        return;
-    }
-
-    window.addEventListener("scroll", function () {
-
-        if (window.scrollY > 300) {
-            backToTop.style.display = "flex";
-        } else {
-            backToTop.style.display = "none";
-        }
-
-    });
-
-    backToTop.addEventListener("click", function () {
-
-        window.scrollTo({
-            top: 0,
-            behavior: "smooth"
+    if (phoneInput) {
+        phoneInput.addEventListener("input", () => {
+            phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
         });
+    }
 
-    });
+    if (bookingForm) {
+        bookingForm.addEventListener("submit", event => {
+            event.preventDefault();
 
+            if (!bookingForm.reportValidity()) return;
+
+            if (phoneInput && !/^[0-9]{10}$/.test(phoneInput.value.trim())) {
+                phoneInput.setCustomValidity("Please enter a valid 10-digit phone number.");
+                phoneInput.reportValidity();
+                phoneInput.setCustomValidity("");
+                return;
+            }
+
+            if (bookingDate && bookingDate.value < localToday) {
+                bookingDate.setCustomValidity("Please select today or a future date.");
+                bookingDate.reportValidity();
+                bookingDate.setCustomValidity("");
+                return;
+            }
+
+            const message = "Thank you! Your reservation request has been prepared. This demo does not send bookings to the restaurant yet.";
+
+            if (formSuccess) {
+                formSuccess.style.display = "block";
+                formSuccess.focus();
+            }
+
+            if (bookingToast) {
+                bookingToast.textContent = message;
+                bookingToast.classList.add("show");
+                window.setTimeout(() => bookingToast.classList.remove("show"), 6000);
+            }
+
+            bookingForm.reset();
+            if (bookingDate) bookingDate.min = localToday;
+        });
+    }
+
+    // BACK TO TOP
+    const backToTop = document.getElementById("backToTop");
+    if (backToTop) {
+        const updateBackToTop = () => {
+            backToTop.style.display = window.scrollY > 300 ? "flex" : "none";
+        };
+        window.addEventListener("scroll", updateBackToTop, { passive: true });
+        updateBackToTop();
+
+        backToTop.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
 });
