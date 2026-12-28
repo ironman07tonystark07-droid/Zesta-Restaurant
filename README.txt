@@ -11,3 +11,8 @@ The form now validates the required fields and displays an on-page thank-you con
 
 ## Deploy
 Upload the contents of this folder to the existing GitHub repository root. Keep the folder names exactly as supplied, especially lowercase `images`.
+
+
+HERO BACKGROUND FIX
+The hero background path in style.css now matches the exact GitHub Pages asset path: images/restaurant.jpg.
+Upload the contents of this ZIP to the Zesta-Restaurant repository root, replacing same-name files.
