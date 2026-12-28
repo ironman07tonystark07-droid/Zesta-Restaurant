@@ -1,87 +1,115 @@
-// MURAX GROUP interactions — navigation and selected-work slider
-(() => {
-  const menuButton = document.querySelector(".menu-toggle");
-  const nav = document.querySelector("#main-nav");
-  if (menuButton && nav) {
-    menuButton.addEventListener("click", () => {
-      const open = menuButton.getAttribute("aria-expanded") === "true";
-      menuButton.setAttribute("aria-expanded", String(!open));
-      nav.classList.toggle("open", !open);
-    });
-    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-      nav.classList.remove("open");
-      menuButton.setAttribute("aria-expanded", "false");
-    }));
-  }
+/* =========================================================
+   ZESTA — MAIN JAVASCRIPT
+   Mobile navigation, booking form feedback and back-to-top
+   ========================================================= */
 
-  const track = document.querySelector("#workTrack");
-  const dots = [...document.querySelectorAll(".work-dot")];
-  const prev = document.querySelector("#workPrev");
-  const next = document.querySelector("#workNext");
-  const slider = document.querySelector(".work-slider");
-  if (!track || !dots.length) return;
+document.addEventListener("DOMContentLoaded", () => {
+    // MOBILE NAVIGATION
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const menuClose = document.getElementById("menuClose");
 
-  let index = 0;
-  let timer = null;
-  const slides = [...track.children];
-  const show = (nextIndex) => {
-    index = (nextIndex + slides.length) % slides.length;
-    track.style.transform = `translateX(-${index * 100}%)`;
-    dots.forEach((dot, i) => {
-      dot.classList.toggle("is-active", i === index);
-      if (i === index) dot.setAttribute("aria-current", "true");
-      else dot.removeAttribute("aria-current");
-    });
-  };
-  const stop = () => { if (timer) clearInterval(timer); timer = null; };
-  const start = () => {
-    stop();
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      timer = setInterval(() => show(index + 1), 4800);
+    const closeMenu = () => {
+        if (!mobileMenu || !menuToggle) return;
+        mobileMenu.classList.remove("active");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open menu");
+    };
+
+    if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener("click", () => {
+            const isOpen = mobileMenu.classList.toggle("active");
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
+            menuToggle.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+        });
     }
-  };
-  prev?.addEventListener("click", () => { show(index - 1); start(); });
-  next?.addEventListener("click", () => { show(index + 1); start(); });
-  dots.forEach((dot, i) => dot.addEventListener("click", () => { show(i); start(); }));
-  slider?.addEventListener("mouseenter", stop);
-  slider?.addEventListener("mouseleave", start);
-  slider?.addEventListener("focusin", stop);
-  slider?.addEventListener("focusout", start);
-  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
-  show(0);
-  start();
-})();
 
+    if (menuClose) menuClose.addEventListener("click", closeMenu);
 
-// Compact image slider beside "Ideas made visible".
-// This is separate from, and does not replace, the project cards below.
-(() => {
-  const track = document.querySelector("#miniSliderTrack");
-  const count = document.querySelector("#miniSliderCount");
-  const progress = document.querySelector("#miniSliderProgress");
-  const slider = document.querySelector(".work-mini-slider");
-  if (!track || !count || !progress || !slider) return;
-  const slides = [...track.children];
-  let index = 0;
-  let timer = null;
-  const show = (n) => {
-    index = (n + slides.length) % slides.length;
-    track.style.transform = `translateX(-${index * 100}%)`;
-    count.textContent = `${String(index + 1).padStart(2,"0")} / ${String(slides.length).padStart(2,"0")}`;
-    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
-  };
-  const stop = () => { if (timer) clearInterval(timer); timer = null; };
-  const start = () => {
-    stop();
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      timer = setInterval(() => show(index + 1), 3600);
+    if (mobileMenu) {
+        mobileMenu.querySelectorAll('a[href^="#"]').forEach(link => {
+            link.addEventListener("click", closeMenu);
+        });
     }
-  };
-  slider.addEventListener("mouseenter", stop);
-  slider.addEventListener("mouseleave", start);
-  slider.addEventListener("focusin", stop);
-  slider.addEventListener("focusout", start);
-  document.addEventListener("visibilitychange", () => document.hidden ? stop() : start());
-  show(0);
-  start();
-})();
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") closeMenu();
+    });
+
+    // BOOKING FORM — front-end validation and visible confirmation.
+    // Important: this does not transmit the reservation to a restaurant.
+    const bookingForm = document.getElementById("bookingForm");
+    const formSuccess = document.getElementById("formSuccess");
+    const bookingToast = document.getElementById("bookingToast");
+    const bookingDate = document.getElementById("bookingDate");
+    const phoneInput = document.getElementById("phone");
+
+    const today = new Date();
+    const localToday = [
+        today.getFullYear(),
+        String(today.getMonth() + 1).padStart(2, "0"),
+        String(today.getDate()).padStart(2, "0")
+    ].join("-");
+
+    if (bookingDate) {
+        bookingDate.min = localToday;
+    }
+
+    if (phoneInput) {
+        phoneInput.addEventListener("input", () => {
+            phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+        });
+    }
+
+    if (bookingForm) {
+        bookingForm.addEventListener("submit", event => {
+            event.preventDefault();
+
+            if (!bookingForm.reportValidity()) return;
+
+            if (phoneInput && !/^[0-9]{10}$/.test(phoneInput.value.trim())) {
+                phoneInput.setCustomValidity("Please enter a valid 10-digit phone number.");
+                phoneInput.reportValidity();
+                phoneInput.setCustomValidity("");
+                return;
+            }
+
+            if (bookingDate && bookingDate.value < localToday) {
+                bookingDate.setCustomValidity("Please select today or a future date.");
+                bookingDate.reportValidity();
+                bookingDate.setCustomValidity("");
+                return;
+            }
+
+            const message = "Thank you! Your reservation request has been prepared. This demo does not send bookings to the restaurant yet.";
+
+            if (formSuccess) {
+                formSuccess.style.display = "block";
+                formSuccess.focus();
+            }
+
+            if (bookingToast) {
+                bookingToast.textContent = message;
+                bookingToast.classList.add("show");
+                window.setTimeout(() => bookingToast.classList.remove("show"), 6000);
+            }
+
+            bookingForm.reset();
+            if (bookingDate) bookingDate.min = localToday;
+        });
+    }
+
+    // BACK TO TOP
+    const backToTop = document.getElementById("backToTop");
+    if (backToTop) {
+        const updateBackToTop = () => {
+            backToTop.style.display = window.scrollY > 300 ? "flex" : "none";
+        };
+        window.addEventListener("scroll", updateBackToTop, { passive: true });
+        updateBackToTop();
+
+        backToTop.addEventListener("click", () => {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+    }
+});
